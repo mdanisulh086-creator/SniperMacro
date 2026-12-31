@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -40,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -203,19 +203,6 @@ private fun PushDemo() {
 
 @Composable
 private fun StateDot(active: Boolean, label: String) { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(7.dp).background(if (active) Red else Color(0xFF454950), CircleShape)); Spacer(Modifier.width(6.dp)); Text(label, color = if (active) White else Muted, fontSize = 9.sp, letterSpacing = .8.sp, fontWeight = FontWeight.Bold) } }
-
-private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.waitForUpOrCancellation(): androidx.compose.ui.input.pointer.PointerInputChange? {
-    var released: androidx.compose.ui.input.pointer.PointerInputChange? = null
-    awaitPointerEventScope {
-        while (true) {
-            val event = awaitPointerEvent()
-            val change = event.changes.firstOrNull() ?: return@awaitPointerEventScope
-            if (change.changedToUp()) { released = change; return@awaitPointerEventScope }
-            if (event.changes.any { it.isConsumed || !it.pressed }) return@awaitPointerEventScope
-        }
-    }
-    return released
-}
 
 @Composable
 private fun Editor(name: String, onName: (String) -> Unit, steps: List<Step>, onSteps: (List<Step>) -> Unit, repeat: Int, onRepeat: (Int) -> Unit, delay: Int, onDelay: (Int) -> Unit, onSave: () -> Unit, onCancel: () -> Unit) {
